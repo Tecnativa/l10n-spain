@@ -17,7 +17,7 @@ from .spanish_states_mapping import SPANISH_STATES as ss
 
 class L10nEsAeatReport(models.AbstractModel):
     _name = "l10n.es.aeat.report"
-    _inherit = ["mail.thread", "mail.activity.mixin"]
+    _inherit = ["mail.thread", "mail.activity.mixin"]  # noqa: RUF012
     _description = "AEAT report base module"
     _order = "date_start desc,id desc"
     _rec_name = "name"
@@ -232,7 +232,7 @@ class L10nEsAeatReport(models.AbstractModel):
         comodel_name="res.partner.bank",
         string="Bank account",
         help="Company bank account used for the presentation",
-        domain="[('acc_type', '=', 'iban'), ('partner_id', '=', partner_id)]",
+        domain="[('account_type', '=', 'iban'), ('partner_id', '=', partner_id)]",
     )
     error_count = fields.Integer(
         compute="_compute_error_count",

@@ -5,13 +5,15 @@
 
 import logging
 
+from odoo.fields import Command
+
 from .test_l10n_es_aeat_mod_base import TestL10nEsAeatModBase
 
 _logger = logging.getLogger("aeat")
 
 
 class TestL10nEsAeatTaxInfo(TestL10nEsAeatModBase):
-    taxes_sale = {
+    taxes_sale = {  # noqa: RUF012
         # tax code: (base, tax_amount)
         "S_IVA21B": (1000, 0),
     }
@@ -31,9 +33,32 @@ class TestL10nEsAeatTaxInfo(TestL10nEsAeatModBase):
         self.assertEqual(tax_info[tax]["base"], -1000)
         self.assertEqual(tax_info[tax]["amount"], -210)
 
+    def test_tax_info_non_deductible_tax(self):
+        """A non deductible tax gives its quota without deductible quota."""
+        tax = self._get_taxes("P_IVA0_ND")
+        bill = self._invoice_purchase_create(
+            "2024-01-15",
+            {
+                "invoice_line_ids": [
+                    Command.create(
+                        {
+                            "name": "Expense",
+                            "account_id": self.accounts["600000"].id,
+                            "price_unit": 100,
+                            "tax_ids": [Command.set(tax.ids)],
+                        }
+                    )
+                ]
+            },
+        )
+        tax_info = bill._get_aeat_tax_info()
+        self.assertEqual(tax_info[tax]["base"], 100)
+        self.assertEqual(tax_info[tax]["amount"], 21)
+        self.assertEqual(tax_info[tax]["deductible_amount"], 0)
+
 
 class TestL10nEsAeatTaxInfoGroup(TestL10nEsAeatModBase):
-    taxes_sale = {
+    taxes_sale = {  # noqa: RUF012
         # tax code: (base, tax_amount)
         "S_IVAG1021B": (1000, 0),
     }
